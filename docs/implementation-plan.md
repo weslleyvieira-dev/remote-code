@@ -207,7 +207,7 @@ flowchart TD
 
 ### Fase 1: Fundação (2–3 dias)
 - [x] Monorepo pnpm, TS strict, ESLint/Prettier, Vitest.
-- [ ] `protocol` com schemas zod e testes.
+- [x] `protocol` com schemas zod e testes.
 - [ ] Tokens de tema (claro/escuro) e um arquivo único de marca com placeholders.
 
 ### Fase 2: Relay Cloudflare (3–4 dias)
