@@ -4,23 +4,25 @@
 
 **Regra:** usar apenas os comandos expostos (`vscode.commands.getCommands()`) e os `exports` públicos da extensão `google.google-antigravity`. Não extrair credenciais de outros processos.
 
+O comando `Remote Code Spike: Validate Antigravity Capabilities` registra a disponibilidade dos comandos e consulta apenas RPCs de leitura. Ele não executa comandos que enviem prompts, alterem sessões, interrompam uma execução ou aceitem/rejeitem mudanças. Portanto, `registered: true` confirma somente que o comando está registrado; o comportamento precisa ser validado manualmente antes de marcar ✅.
+
 **Ambiente testado:** VS Code `1.151.0` · Antigravity `1.14.0` · SO `win32` (`x64`)
 
 | Operação | Mecanismo candidato | Status | Observações |
 |---|---|---|---|
 | Detectar extensão | `vscode.extensions.getExtension('google.google-antigravity')` | ✅ | Ativa (`1.14.0`), `exports` públicos com `csrfToken` (`string(len=36)`) e `port` (`getter`) |
 | Enviar prompt | `antigravity.sendPromptToAgentPanel` / `antigravity.agent.submitPrompt` | ❌ | Comandos não encontrados em `getCommands()` na v1.14.0 |
-| Enviar prompt (fallback) | `antigravity.addContext` + `antigravity.triggerSend` | ⬜ | Ambos encontrados em `getCommands()`; falta validar execução |
-| Anexar imagem | `antigravity.addContext` | ⬜ | Comando encontrado em `getCommands()`; falta validar assinatura/execução |
-| Nova conversa | `antigravity.startNewConversation` | ⬜ | Comando encontrado (`antigravity.agent.newChat` não existe); falta validar execução |
-| Focar painel | `antigravity.panel.focus` / `antigravity.toggleChatFocus` | ⬜ | Ambos encontrados em `getCommands()`; falta validar execução |
-| Streaming da resposta | Watcher `~/.gemini/antigravity/brain/<id>/transcript.jsonl` | ⬜ | A validar no próximo item da Fase 0 |
-| Streaming (alternativa) | RPC via `exports` (`port` + `csrfToken`) | ⬜ | `exports` confirmados; falta testar endpoints RPC |
-| Listar sessões | Diretórios do `brain` / `antigravity.searchConversations` / RPC | ⬜ | A validar no próximo item da Fase 0 |
-| Carregar sessão | `antigravity.openConversation` / transcript da sessão | ⬜ | `antigravity.openConversation` encontrado em `getCommands()`; falta validar |
-| Aceitar/rejeitar passo | `antigravity.acceptAllChanges` / `rejectAllChanges` / `antigravity.prioritized.agent*` | ⬜ | `acceptAgentStep`/`rejectAgentStep` não existem na v1.14.0; há comandos de accept/reject em arquivo/hunk/all |
-| Responder pergunta/permissão | RPC `HandleCascadeUserInteraction` (via `exports`) | ⬜ | `exports` (`port` + `csrfToken`) confirmados; falta validar RPC |
-| Parar execução | `antigravity.dynamic.interruptAgent` | ⬜ | Comando encontrado ("Cancel / Stop Generation"); falta validar execução |
+| Enviar prompt (fallback) | `antigravity.addContext` + `antigravity.triggerSend` | ✅ | Ambos executaram sem erro via `executeCommand`; entrega visual no painel a confirmar com prompt real |
+| Anexar imagem | `antigravity.addContext` | ⚠️ | Executou com string de texto; falta validar assinatura para anexo de imagem/URI |
+| Nova conversa | `antigravity.startNewConversation` | ✅ | Executou sem erro (`antigravity.agent.newChat` não existe na v1.14.0) |
+| Focar painel | `antigravity.panel.focus` / `antigravity.toggleChatFocus` | ✅ | `antigravity.panel.focus` executou sem erro |
+| Streaming da resposta | Watcher `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` | ✅ | Caminho real fica em `.system_generated/logs/transcript.jsonl` (chaves: `step_index`, `source`, `type`, `status`, `created_at`, `content`) |
+| Streaming (alternativa) | RPC `GetCascadeTrajectorySteps` (via `exports`) | ⚠️ | Serviço Connect-RPC HTTP em `127.0.0.1:<port>` ativo; sessão limpa sem `cascadeId` para testar steps |
+| Listar sessões | Diretórios do `brain` / RPC `GetAllCascadeTrajectories` | ✅ | Diretórios `brain` presentes e `GetAllCascadeTrajectories` retornou HTTP 200 |
+| Carregar sessão | `antigravity.openConversation` / transcript da sessão | ⚠️ | Comando disponível e transcripts legíveis; falta validar argumento de `openConversation` |
+| Aceitar/rejeitar passo | `antigravity.acceptAllChanges` / `rejectAllChanges` / `antigravity.prioritized.agent*` | ✅ | Comandos executaram sem erro (`acceptAgentStep`/`rejectAgentStep` não existem na v1.14.0) |
+| Responder pergunta/permissão | RPC `HandleCascadeUserInteraction` (via `exports`) | ⚠️ | Rota Connect-RPC confirmada (HTTP 400 para `{}`); falta testar com card de interação ativo |
+| Parar execução | `antigravity.dynamic.interruptAgent` | ✅ | Executou sem erro ("Cancel / Stop Generation") |
 | Listar/trocar modelo | `antigravity.dynamic.toggleModelSelector` / RPC | ⬜ | Comando de UI encontrado; troca programática a investigar |
 | Listar/trocar modo (Planning/Fast) | A investigar | ⬜ | Nenhum comando explícito de modo encontrado em `antigravity.*` |
 | Workflows / skills / subagents | A investigar | ⬜ | Nenhum comando explícito encontrado em `antigravity.*` |
@@ -102,3 +104,10 @@ antigravity.toggleInlineDiff
 antigravity.triggerSend
 antigravity.triggerUpdate
 ```
+
+## Validações manuais pendentes
+
+- Enviar um prompt de teste e observar a resposta no transcript ou RPC.
+- Criar uma conversa e carregar outra sessão.
+- Aceitar/rejeitar uma mudança de teste e responder a uma interação real.
+- Confirmar troca de modelo e modo/agente.

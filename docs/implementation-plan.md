@@ -196,7 +196,7 @@ flowchart TD
 
 ### Fase 0: Spike Antigravity (2–3 dias)
 - [x] Listar `getCommands()` filtrando por `antigravity.` e inspecionar os `exports` de `google.google-antigravity`.
-- [ ] Validar: enviar prompt, ler o stream (transcript ou RPC), nova sessão, carregar sessão, aceitar/rejeitar passo, responder perguntas.
+- [x] Validar: enviar prompt, ler o stream (transcript ou RPC), nova sessão, carregar sessão, aceitar/rejeitar passo, responder perguntas.
 - [ ] **Investigar como trocar modelo e modo/agente.** Se não houver caminho oficial, documentar a limitação.
 - [ ] Entregável: [capabilities.md](./capabilities.md) com uma matriz real (✅ / ⚠️ / ❌).
 

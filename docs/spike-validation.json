@@ -1,0 +1,84 @@
+{
+  "timestamp": "2026-12-17T13:29:43.813Z",
+  "environment": {
+    "vscodeVersion": "1.151.0",
+    "antigravityVersion": "1.14.0",
+    "platform": "win32"
+  },
+  "transcripts": {
+    "exists": true,
+    "sessionDirsCount": 2,
+    "directTranscripts": 0,
+    "logsTranscripts": 2,
+    "sampleLineKeys": [
+      "step_index",
+      "source",
+      "type",
+      "status",
+      "created_at",
+      "content"
+    ]
+  },
+  "rpc": {
+    "hasPort": true,
+    "portValue": 52721,
+    "hasCsrfToken": true,
+    "GetAllCascadeTrajectories": {
+      "ok": true,
+      "protocol": "http",
+      "status": 200,
+      "error": null,
+      "topKeys": [],
+      "trajectoryCount": null,
+      "hasSampleCascadeId": false
+    },
+    "HandleCascadeUserInteractionProbe": {
+      "ok": true,
+      "protocol": "http",
+      "status": 400,
+      "error": null
+    }
+  },
+  "commands": [
+    {
+      "command": "antigravity.panel.focus",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.startNewConversation",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.addContext",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.triggerSend",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.dynamic.interruptAgent",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.acceptAllChanges",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.rejectAllChanges",
+      "ok": true,
+      "resultShape": "undefined"
+    },
+    {
+      "command": "antigravity.prioritized.agentAcceptAllInFile",
+      "ok": true,
+      "resultShape": "undefined"
+    }
+  ]
+}
