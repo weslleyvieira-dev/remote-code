@@ -59,4 +59,35 @@ describe("commandsStore", () => {
 
     spy.mockRestore();
   });
+
+  it("sends TERMINAL_SEND and buffers TERMINAL_OUTPUT", async () => {
+    const sent: ClientToIdeMessage[] = [];
+    const spy = vi.spyOn(useConnectionStore.getState(), "sendMessage").mockImplementation((msg) => {
+      sent.push(msg);
+      return Promise.resolve(true);
+    });
+
+    const ok = await useCommandsStore.getState().sendTerminalCommand("git status");
+    expect(ok).toBe(true);
+    expect(useCommandsStore.getState().isRunningTerminal).toBe(true);
+
+    useCommandsStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "TERMINAL_OUTPUT",
+      terminalId: "term-1",
+      chunk: "On branch main\n",
+      exitCode: 0,
+    });
+
+    const state = useCommandsStore.getState();
+    expect(state.isRunningTerminal).toBe(false);
+    expect(state.terminalExitCode).toBe(0);
+    expect(state.terminalChunks.join("")).toContain("On branch main");
+    expect(sent[0]).toMatchObject({
+      type: "TERMINAL_SEND",
+      command: "git status",
+    });
+
+    spy.mockRestore();
+  });
 });

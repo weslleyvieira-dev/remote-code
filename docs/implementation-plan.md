@@ -249,7 +249,9 @@ flowchart TD
 ### Fase 5: Comandos do VS Code (3 dias)
 - [x] Paleta remota: busca nos comandos e execução restrita à **allowlist**, com confirmação para ações sensíveis.
 - [x] Atalhos rápidos configuráveis (salvar tudo, rodar task, git, abrir arquivo).
-- [ ] Terminal: enviar comando e ver a saída (Shell Integration API).
+- [x] Terminal: enviar comando e ver a saída (Shell Integration API).
+
+> **Resumo da Fase 5:** Implementados `CommandRunner` (`remoteCode.allowedCommands` e `remoteCode.confirmCommands` validados com `zod`) e `TerminalRunner` (`remoteCode.allowedTerminalCommands` via Shell Integration API com bloqueio de metacaracteres de shell) na extensão, além da aba **Comandos** no PWA (`commandsStore`, `CommandsView`, `quickShortcuts` persistidos em `localStorage` com `BottomSheet` de configuração/confirmação, e `TerminalPanel`). **Decisões:** exigir allowlist e confirmação no lado da extensão além da UI do PWA; isolar APIs do VS Code atrás de `CommandHost` e `TerminalHost` para testes unitários. **Limitações / Verificação manual pendente:** ligar o roteamento completo das mensagens `LIST_COMMANDS`/`RUN_COMMAND`/`TERMINAL_SEND` ao `RelayClient` na extensão e testar execução real via Shell Integration no Extension Development Host (`F5`).
 
 ### Fase 6: Polimento e entrega (3 dias)
 - [ ] Aplicar a identidade visual final (§7).

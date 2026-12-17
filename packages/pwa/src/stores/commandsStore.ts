@@ -18,10 +18,16 @@ export interface CommandsState {
   isLoading: boolean;
   runningCommandId: string | undefined;
   lastResult: CommandResultState | undefined;
+  terminalChunks: string[];
+  terminalExitCode: number | undefined;
+  isRunningTerminal: boolean;
+  activeTerminalId: string | undefined;
 
   handleIdeMessage: (message: IdeToClientMessage) => void;
   fetchCommands: (query?: string) => Promise<boolean>;
   runCommand: (commandId: string, confirmed?: boolean) => Promise<boolean>;
+  sendTerminalCommand: (command: string) => Promise<boolean>;
+  clearTerminal: () => void;
   clearResult: () => void;
   reset: () => void;
 }
@@ -31,6 +37,10 @@ const initialState = {
   isLoading: false,
   runningCommandId: undefined,
   lastResult: undefined,
+  terminalChunks: [] as string[],
+  terminalExitCode: undefined,
+  isRunningTerminal: false,
+  activeTerminalId: undefined,
 };
 
 export const useCommandsStore = create<CommandsState>((set) => ({
@@ -59,10 +69,25 @@ export const useCommandsStore = create<CommandsState>((set) => ({
         break;
       }
 
+      case "TERMINAL_OUTPUT": {
+        set((state) => ({
+          activeTerminalId: message.terminalId,
+          terminalChunks: [...state.terminalChunks, message.chunk].slice(-500),
+          ...(message.exitCode !== undefined
+            ? {
+                terminalExitCode: message.exitCode,
+                isRunningTerminal: false,
+              }
+            : {}),
+        }));
+        break;
+      }
+
       case "ERROR": {
         set({
           isLoading: false,
           runningCommandId: undefined,
+          isRunningTerminal: false,
         });
         break;
       }
@@ -98,6 +123,35 @@ export const useCommandsStore = create<CommandsState>((set) => ({
       set({ runningCommandId: undefined });
     }
     return sent;
+  },
+
+  sendTerminalCommand: async (command) => {
+    const trimmed = command.trim();
+    if (!trimmed) {
+      return false;
+    }
+    set((state) => ({
+      isRunningTerminal: true,
+      terminalExitCode: undefined,
+      terminalChunks: [...state.terminalChunks, `$ ${trimmed}\n`].slice(-500),
+    }));
+    const sent = await useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "TERMINAL_SEND",
+      command: trimmed,
+    });
+    if (!sent) {
+      set({ isRunningTerminal: false });
+    }
+    return sent;
+  },
+
+  clearTerminal: () => {
+    set({
+      terminalChunks: [],
+      terminalExitCode: undefined,
+      isRunningTerminal: false,
+    });
   },
 
   clearResult: () => {
