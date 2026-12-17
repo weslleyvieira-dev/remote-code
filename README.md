@@ -25,6 +25,7 @@ flowchart LR
 - [Plano de implementação](docs/implementation-plan.md)
 - [Matriz de capacidades do Antigravity](docs/capabilities.md), a ser preenchida no spike (Fase 0)
 - [Identidade visual](docs/branding.md): definições pendentes (nome, logo, paleta)
+- [AGENTS.md](AGENTS.md): diretrizes para agentes de IA desenvolverem o projeto
 
 ## Referência
 
