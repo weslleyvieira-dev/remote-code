@@ -238,7 +238,7 @@ flowchart TD
 > **Resumo da Fase 3:** Implementados `RelayClient` (reconexão com backoff exponencial e heartbeat `ping`/`pong`), `PairingSecretStore` (persistência e rotação no `SecretStorage` com validação `zod`), `StatusBarController` e `PairingSidebarProvider` (QR SVG + ações de pareamento), a interface genérica `AgentAdapter`, o `AntigravityAdapter` com `AntigravityRpcClient` (restritos aos comandos `antigravity.*` e `exports` oficiais validados na Fase 0) e o `TranscriptWatcher` + `parseTranscriptLine` para leitura incremental de `transcript.jsonl` com tolerância a linhas parciais/corrompidas. **Decisões:** isolar acesso ao VS Code e `fetch` atrás de interfaces injetáveis (`AntigravityHost`, `WebSocketLike`, `SecretStorageLike`) para viabilizar testes unitários em Vitest; manter `listModes`/`setMode`/`setModel`/`attachImages` como `false` em `capabilities()` conforme matriz da Fase 0. **Limitações / Verificação manual pendente:** testar no Extension Development Host (`F5`) a sidebar com QR, envio real de prompt, troca de sessão, aprovação/rejeição de mudanças e streaming real do `transcript.jsonl`.
 
 ### Fase 4: PWA (1 semana)
-- [ ] Pareamento por QR/link, persistência do dispositivo e tela de reconexão.
+- [x] Pareamento por QR/link, persistência do dispositivo e tela de reconexão.
 - [ ] Chat com streaming, Stop e anexos de imagem.
 - [ ] Bottom sheet de modo/modelo, guiado por `capabilities`.
 - [ ] Sessões e cards de aprovação.
