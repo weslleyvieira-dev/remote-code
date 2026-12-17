@@ -227,7 +227,7 @@ flowchart TD
 > **Resumo da Fase 2:** Implementados o Worker `/ws?token&role=ide|client` e `/health`, o Durable Object `Room` com WebSocket Hibernation API (1 IDE + até 5 clientes por sala, heartbeat `ping`/`pong`, limite de 256 KiB por mensagem, rate limit de 100 msgs/10s por socket e expiração ociosa de 30 min via `alarm()`), a criptografia E2E `AES-GCM` 256 bits com chave restrita ao fragmento `#k=` em `@remote-code/protocol` (com wrappers em `extension` e `pwa`) e a configuração de `[assets]` em `packages/relay/wrangler.toml` apontando para `../pwa/dist` (`ASSETS` binding + SPA fallback). **Decisões:** centralizar a criptografia Web Crypto em `@remote-code/protocol` para evitar duplicação entre extensão e PWA; manter rate limit em `WeakMap` por socket. **Limitações / Verificação manual pendente:** `packages/pwa/dist` será gerado na Fase 4 (build Vite do PWA) e o `wrangler deploy` em produção não foi executado conforme regra de segurança do `AGENTS.md` §2 (aguarda autorização explícita).
 
 ### Fase 3: Extensão + adapter Antigravity (1 semana)
-- [ ] `RelayClient` com reconexão (backoff exponencial), status bar, sidebar com QR e `SecretStorage`.
+- [x] `RelayClient` com reconexão (backoff exponencial), status bar, sidebar com QR e `SecretStorage`.
 - [ ] `AgentAdapter` (interface genérica) + `AntigravityAdapter`:
   - `detect`, `capabilities` e `sendPrompt`;
   - `listSessions`, `loadSession` e `newSession`;

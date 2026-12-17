@@ -1,13 +1,83 @@
 {
   "name": "@remote-code/extension",
+  "displayName": "Remote Code",
+  "description": "Controle o VS Code e o Antigravity pelo celular via relay cifrado ponta a ponta.",
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:remoteCode.pairingView"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "remoteCode",
+          "title": "Remote Code",
+          "icon": "assets/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "remoteCode": [
+        {
+          "type": "webview",
+          "id": "remoteCode.pairingView",
+          "name": "Pareamento"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "remoteCode.connect",
+        "title": "Remote Code: Conectar ao Relay"
+      },
+      {
+        "command": "remoteCode.disconnect",
+        "title": "Remote Code: Desconectar"
+      },
+      {
+        "command": "remoteCode.regeneratePairing",
+        "title": "Remote Code: Gerar novo QR de pareamento"
+      },
+      {
+        "command": "remoteCode.copyPairingUrl",
+        "title": "Remote Code: Copiar link de pareamento"
+      }
+    ],
+    "configuration": {
+      "title": "Remote Code",
+      "properties": {
+        "remoteCode.relayUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8787",
+          "description": "URL base do Relay Cloudflare (https://... ou http://127.0.0.1:8787 em desenvolvimento)."
+        }
+      }
+    }
+  },
   "dependencies": {
-    "@remote-code/protocol": "workspace:*"
+    "@remote-code/protocol": "workspace:*",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
+    "@types/vscode": "^1.107.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit"
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap"
   }
 }
