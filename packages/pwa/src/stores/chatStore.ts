@@ -5,6 +5,8 @@ import {
   type AttachmentImage,
   type ChatMessage,
   type IdeToClientMessage,
+  type ModeOption,
+  type ModelOption,
 } from "@remote-code/protocol";
 import { create } from "zustand";
 import { useConnectionStore } from "./connectionStore.js";
@@ -14,9 +16,15 @@ export type ProgressStatus = "idle" | "thinking" | "running_tool" | "waiting_app
 export interface ChatState {
   activeAgentId: string | undefined;
   activeSessionId: string | undefined;
+  activeModeId: string | undefined;
+  activeModelId: string | undefined;
   busy: boolean;
   agents: AgentInfo[];
   capabilitiesByAgent: Record<string, AgentCapabilities>;
+  modes: ModeOption[];
+  models: ModelOption[];
+  isLoadingModes: boolean;
+  isLoadingModels: boolean;
   messages: ChatMessage[];
   progressStatus: ProgressStatus;
   progressDetail: string | undefined;
@@ -26,6 +34,10 @@ export interface ChatState {
   handleIdeMessage: (message: IdeToClientMessage) => void;
   sendPrompt: (text: string, images?: AttachmentImage[]) => Promise<boolean>;
   stopGeneration: () => Promise<boolean>;
+  fetchModes: () => Promise<boolean>;
+  selectMode: (modeId: string) => Promise<boolean>;
+  fetchModels: () => Promise<boolean>;
+  selectModel: (modelId: string) => Promise<boolean>;
   clearError: () => void;
   reset: () => void;
 }
@@ -33,9 +45,15 @@ export interface ChatState {
 const initialState = {
   activeAgentId: undefined,
   activeSessionId: undefined,
+  activeModeId: undefined,
+  activeModelId: undefined,
   busy: false,
   agents: [] as AgentInfo[],
   capabilitiesByAgent: {} as Record<string, AgentCapabilities>,
+  modes: [] as ModeOption[],
+  models: [] as ModelOption[],
+  isLoadingModes: false,
+  isLoadingModels: false,
   messages: [] as ChatMessage[],
   progressStatus: "idle" as ProgressStatus,
   progressDetail: undefined,
@@ -86,9 +104,15 @@ export const useChatStore = create<ChatState>((set, get) => ({
         set({
           activeAgentId: message.activeAgentId,
           activeSessionId: message.activeSessionId,
+          activeModeId: message.activeModeId,
+          activeModelId: message.activeModelId,
           busy: message.busy,
           agents: message.agents,
           capabilitiesByAgent: mergeCapabilities({}, message.agents),
+          modes: [],
+          models: [],
+          isLoadingModes: false,
+          isLoadingModels: false,
           messages: message.messages,
           progressStatus: message.busy ? "thinking" : "idle",
           progressDetail: undefined,
@@ -104,6 +128,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
           return {
             activeAgentId: message.activeAgentId ?? state.activeAgentId,
             activeSessionId: message.activeSessionId ?? state.activeSessionId,
+            activeModeId: message.activeModeId ?? state.activeModeId,
+            activeModelId: message.activeModelId ?? state.activeModelId,
             busy: nextBusy,
             progressStatus: nextBusy ? state.progressStatus : "idle",
             progressDetail: nextBusy ? state.progressDetail : undefined,
@@ -156,9 +182,29 @@ export const useChatStore = create<ChatState>((set, get) => ({
         break;
       }
 
+      case "MODES_PAYLOAD": {
+        set((state) => ({
+          modes: message.modes,
+          activeModeId: message.activeModeId ?? state.activeModeId,
+          isLoadingModes: false,
+        }));
+        break;
+      }
+
+      case "MODELS_PAYLOAD": {
+        set((state) => ({
+          models: message.models,
+          activeModelId: message.activeModelId ?? state.activeModelId,
+          isLoadingModels: false,
+        }));
+        break;
+      }
+
       case "ERROR": {
         set((state) => ({
           lastError: message.message,
+          isLoadingModes: false,
+          isLoadingModels: false,
           busy: message.recoverable === false ? false : state.busy,
           isSending: message.recoverable === false ? false : state.isSending,
         }));
@@ -177,7 +223,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       return false;
     }
 
-    const { activeSessionId } = get();
+    const { activeSessionId, activeModeId, activeModelId } = get();
     const id = `msg-${crypto.randomUUID()}`;
     const optimisticMessage: ChatMessage = {
       id,
@@ -200,6 +246,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       id,
       text: trimmed,
       ...(hasImages ? { images } : {}),
+      ...(activeModeId ? { modeId: activeModeId } : {}),
+      ...(activeModelId ? { modelId: activeModelId } : {}),
       ...(activeSessionId ? { sessionId: activeSessionId } : {}),
     });
 
@@ -215,6 +263,46 @@ export const useChatStore = create<ChatState>((set, get) => ({
       v: PROTOCOL_VERSION,
       type: "STOP",
       ...(activeSessionId ? { sessionId: activeSessionId } : {}),
+    });
+  },
+
+  fetchModes: async () => {
+    set({ isLoadingModes: true });
+    const sent = await useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "LIST_MODES",
+    });
+    if (!sent) {
+      set({ isLoadingModes: false });
+    }
+    return sent;
+  },
+
+  selectMode: async (modeId) => {
+    return useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "SET_MODE",
+      modeId,
+    });
+  },
+
+  fetchModels: async () => {
+    set({ isLoadingModels: true });
+    const sent = await useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "LIST_MODELS",
+    });
+    if (!sent) {
+      set({ isLoadingModels: false });
+    }
+    return sent;
+  },
+
+  selectModel: async (modelId) => {
+    return useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "SET_MODEL",
+      modelId,
     });
   },
 

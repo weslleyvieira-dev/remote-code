@@ -240,7 +240,7 @@ flowchart TD
 ### Fase 4: PWA (1 semana)
 - [x] Pareamento por QR/link, persistência do dispositivo e tela de reconexão.
 - [x] Chat com streaming, Stop e anexos de imagem.
-- [ ] Bottom sheet de modo/modelo, guiado por `capabilities`.
+- [x] Bottom sheet de modo/modelo, guiado por `capabilities`.
 - [ ] Sessões e cards de aprovação.
 - [ ] Temas claro/escuro/sistema, manifest e service worker.
 

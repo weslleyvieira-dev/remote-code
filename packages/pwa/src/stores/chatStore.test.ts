@@ -170,4 +170,50 @@ describe("chatStore", () => {
 
     spy.mockRestore();
   });
+
+  it("handles modes and models payloads and sends list/set messages", async () => {
+    const sent: ClientToIdeMessage[] = [];
+    const spy = vi.spyOn(useConnectionStore.getState(), "sendMessage").mockImplementation((msg) => {
+      sent.push(msg);
+      return Promise.resolve(true);
+    });
+
+    await useChatStore.getState().fetchModes();
+    expect(useChatStore.getState().isLoadingModes).toBe(true);
+
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "MODES_PAYLOAD",
+      modes: [{ id: "code", label: "Code", description: "Edita código" }],
+      activeModeId: "code",
+    });
+    expect(useChatStore.getState().isLoadingModes).toBe(false);
+    expect(useChatStore.getState().activeModeId).toBe("code");
+    expect(useChatStore.getState().modes).toHaveLength(1);
+
+    await useChatStore.getState().fetchModels();
+    expect(useChatStore.getState().isLoadingModels).toBe(true);
+
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "MODELS_PAYLOAD",
+      models: [{ id: "gemini-2.5", label: "Gemini 2.5", provider: "Google" }],
+      activeModelId: "gemini-2.5",
+    });
+    expect(useChatStore.getState().isLoadingModels).toBe(false);
+    expect(useChatStore.getState().activeModelId).toBe("gemini-2.5");
+    expect(useChatStore.getState().models).toHaveLength(1);
+
+    await useChatStore.getState().selectMode("ask");
+    await useChatStore.getState().selectModel("gemini-pro");
+
+    expect(sent).toMatchObject([
+      { type: "LIST_MODES" },
+      { type: "LIST_MODELS" },
+      { type: "SET_MODE", modeId: "ask" },
+      { type: "SET_MODEL", modelId: "gemini-pro" },
+    ]);
+
+    spy.mockRestore();
+  });
 });

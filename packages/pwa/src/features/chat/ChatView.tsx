@@ -14,6 +14,7 @@ import {
 } from "../../stores/chatStore.js";
 import { fileToAttachmentImage, MAX_IMAGES_PER_PROMPT } from "./imageAttachment.js";
 import { MarkdownContent } from "./MarkdownContent.js";
+import { ModeModelBar } from "./ModeModelBar.js";
 
 const PROGRESS_LABELS: Record<ProgressStatus, string> = {
   idle: "",
@@ -188,6 +189,7 @@ export function ChatView() {
 
   return (
     <div className="flex h-full flex-col gap-3">
+      <ModeModelBar />
       {visibleError ? (
         <div
           role="alert"
