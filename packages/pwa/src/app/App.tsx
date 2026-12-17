@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PairingScreen } from "../components/PairingScreen.js";
 import { ReconnectingScreen } from "../components/ReconnectingScreen.js";
 import { ChatView } from "../features/chat/ChatView.js";
+import { SessionsView } from "../features/sessions/SessionsView.js";
 import { useChatStore } from "../stores/chatStore.js";
 import { useConnectionStore } from "../stores/connectionStore.js";
 import { BRAND } from "../theme/brand.js";
@@ -139,6 +140,12 @@ export function App() {
       <main className={activeTab === "chat" ? "min-h-0 flex-1 p-4" : "flex-1 overflow-y-auto p-4"}>
         {activeTab === "chat" ? (
           <ChatView />
+        ) : activeTab === "sessions" ? (
+          <SessionsView
+            onOpenChat={() => {
+              setActiveTab("chat");
+            }}
+          />
         ) : activeTab === "settings" ? (
           <section className="space-y-4">
             <h2 className="text-base font-semibold">Configurações</h2>

@@ -216,4 +216,79 @@ describe("chatStore", () => {
 
     spy.mockRestore();
   });
+
+  it("handles sessions and interaction requests/responses", async () => {
+    const sent: ClientToIdeMessage[] = [];
+    const spy = vi.spyOn(useConnectionStore.getState(), "sendMessage").mockImplementation((msg) => {
+      sent.push(msg);
+      return Promise.resolve(true);
+    });
+
+    await useChatStore.getState().fetchSessions();
+    expect(useChatStore.getState().isLoadingSessions).toBe(true);
+
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "SESSIONS_PAYLOAD",
+      sessions: [
+        {
+          id: "sess-1",
+          title: "Refatoração",
+          updatedAt: "2026-12-17T12:00:00.000Z",
+          messageCount: 4,
+        },
+      ],
+      activeSessionId: "sess-1",
+    });
+    expect(useChatStore.getState().isLoadingSessions).toBe(false);
+    expect(useChatStore.getState().sessions).toHaveLength(1);
+
+    await useChatStore.getState().loadSession("sess-1");
+    await useChatStore.getState().newSession();
+    await useChatStore.getState().resetToLiveSession();
+
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "INTERACTION_REQUEST",
+      interactionId: "int-1",
+      sessionId: "sess-1",
+      kind: "approval",
+      title: "Aplicar alterações?",
+      detail: "3 arquivos modificados",
+    });
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "INTERACTION_REQUEST",
+      interactionId: "int-2",
+      sessionId: "sess-1",
+      kind: "permission",
+      title: "Executar teste?",
+    });
+    expect(useChatStore.getState().pendingInteractions).toHaveLength(2);
+
+    useChatStore.getState().handleIdeMessage({
+      v: PROTOCOL_VERSION,
+      type: "INTERACTION_RESOLVED",
+      interactionId: "int-2",
+      resolution: "cancelled",
+    });
+    expect(useChatStore.getState().pendingInteractions).toHaveLength(1);
+
+    await useChatStore.getState().respondInteraction("int-1", "approve");
+    expect(useChatStore.getState().pendingInteractions).toHaveLength(0);
+
+    expect(sent).toMatchObject([
+      { type: "GET_SESSIONS" },
+      { type: "LOAD_SESSION", sessionId: "sess-1" },
+      { type: "NEW_SESSION" },
+      { type: "RESET_TO_LIVE_SESSION" },
+      {
+        type: "INTERACTION_RESPONSE",
+        interactionId: "int-1",
+        decision: "approve",
+      },
+    ]);
+
+    spy.mockRestore();
+  });
 });

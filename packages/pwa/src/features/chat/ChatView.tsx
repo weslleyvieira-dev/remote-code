@@ -13,6 +13,7 @@ import {
   type ProgressStatus,
 } from "../../stores/chatStore.js";
 import { fileToAttachmentImage, MAX_IMAGES_PER_PROMPT } from "./imageAttachment.js";
+import { InteractionCards } from "./InteractionCards.js";
 import { MarkdownContent } from "./MarkdownContent.js";
 import { ModeModelBar } from "./ModeModelBar.js";
 
@@ -237,6 +238,8 @@ export function ChatView() {
         )}
         <div ref={bottomRef} />
       </div>
+
+      <InteractionCards />
 
       {progressText ? (
         <div

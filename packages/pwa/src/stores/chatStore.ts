@@ -5,13 +5,24 @@ import {
   type AttachmentImage,
   type ChatMessage,
   type IdeToClientMessage,
+  type InteractionOption,
   type ModeOption,
   type ModelOption,
+  type SessionSummary,
 } from "@remote-code/protocol";
 import { create } from "zustand";
 import { useConnectionStore } from "./connectionStore.js";
 
 export type ProgressStatus = "idle" | "thinking" | "running_tool" | "waiting_approval" | "error";
+
+export interface PendingInteraction {
+  interactionId: string;
+  sessionId: string;
+  kind: "approval" | "question" | "permission";
+  title: string;
+  detail?: string | undefined;
+  options?: InteractionOption[] | undefined;
+}
 
 export interface ChatState {
   activeAgentId: string | undefined;
@@ -23,8 +34,11 @@ export interface ChatState {
   capabilitiesByAgent: Record<string, AgentCapabilities>;
   modes: ModeOption[];
   models: ModelOption[];
+  sessions: SessionSummary[];
+  pendingInteractions: PendingInteraction[];
   isLoadingModes: boolean;
   isLoadingModels: boolean;
+  isLoadingSessions: boolean;
   messages: ChatMessage[];
   progressStatus: ProgressStatus;
   progressDetail: string | undefined;
@@ -38,6 +52,15 @@ export interface ChatState {
   selectMode: (modeId: string) => Promise<boolean>;
   fetchModels: () => Promise<boolean>;
   selectModel: (modelId: string) => Promise<boolean>;
+  fetchSessions: () => Promise<boolean>;
+  loadSession: (sessionId: string) => Promise<boolean>;
+  newSession: () => Promise<boolean>;
+  resetToLiveSession: () => Promise<boolean>;
+  respondInteraction: (
+    interactionId: string,
+    decision: "approve" | "reject" | "option" | "text",
+    extra?: { optionId?: string; text?: string }
+  ) => Promise<boolean>;
   clearError: () => void;
   reset: () => void;
 }
@@ -52,8 +75,11 @@ const initialState = {
   capabilitiesByAgent: {} as Record<string, AgentCapabilities>,
   modes: [] as ModeOption[],
   models: [] as ModelOption[],
+  sessions: [] as SessionSummary[],
+  pendingInteractions: [] as PendingInteraction[],
   isLoadingModes: false,
   isLoadingModels: false,
+  isLoadingSessions: false,
   messages: [] as ChatMessage[],
   progressStatus: "idle" as ProgressStatus,
   progressDetail: undefined,
@@ -111,8 +137,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
           capabilitiesByAgent: mergeCapabilities({}, message.agents),
           modes: [],
           models: [],
+          sessions: [],
+          pendingInteractions: [],
           isLoadingModes: false,
           isLoadingModels: false,
+          isLoadingSessions: false,
           messages: message.messages,
           progressStatus: message.busy ? "thinking" : "idle",
           progressDetail: undefined,
@@ -200,11 +229,53 @@ export const useChatStore = create<ChatState>((set, get) => ({
         break;
       }
 
+      case "SESSIONS_PAYLOAD": {
+        set((state) => ({
+          sessions: message.sessions,
+          activeSessionId: message.activeSessionId ?? state.activeSessionId,
+          isLoadingSessions: false,
+        }));
+        break;
+      }
+
+      case "INTERACTION_REQUEST": {
+        const incoming: PendingInteraction = {
+          interactionId: message.interactionId,
+          sessionId: message.sessionId,
+          kind: message.kind,
+          title: message.title,
+          detail: message.detail,
+          options: message.options,
+        };
+        set((state) => {
+          const exists = state.pendingInteractions.some(
+            (item) => item.interactionId === incoming.interactionId
+          );
+          const next = exists
+            ? state.pendingInteractions.map((item) =>
+                item.interactionId === incoming.interactionId ? incoming : item
+              )
+            : [...state.pendingInteractions, incoming];
+          return { pendingInteractions: next };
+        });
+        break;
+      }
+
+      case "INTERACTION_RESOLVED": {
+        set((state) => ({
+          pendingInteractions: state.pendingInteractions.filter(
+            (item) => item.interactionId !== message.interactionId
+          ),
+        }));
+        break;
+      }
+
       case "ERROR": {
         set((state) => ({
           lastError: message.message,
           isLoadingModes: false,
           isLoadingModels: false,
+          isLoadingSessions: false,
           busy: message.recoverable === false ? false : state.busy,
           isSending: message.recoverable === false ? false : state.isSending,
         }));
@@ -304,6 +375,59 @@ export const useChatStore = create<ChatState>((set, get) => ({
       type: "SET_MODEL",
       modelId,
     });
+  },
+
+  fetchSessions: async () => {
+    set({ isLoadingSessions: true });
+    const sent = await useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "GET_SESSIONS",
+    });
+    if (!sent) {
+      set({ isLoadingSessions: false });
+    }
+    return sent;
+  },
+
+  loadSession: async (sessionId) => {
+    return useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "LOAD_SESSION",
+      sessionId,
+    });
+  },
+
+  newSession: async () => {
+    return useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "NEW_SESSION",
+    });
+  },
+
+  resetToLiveSession: async () => {
+    return useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "RESET_TO_LIVE_SESSION",
+    });
+  },
+
+  respondInteraction: async (interactionId, decision, extra) => {
+    const sent = await useConnectionStore.getState().sendMessage({
+      v: PROTOCOL_VERSION,
+      type: "INTERACTION_RESPONSE",
+      interactionId,
+      decision,
+      ...(extra?.optionId ? { optionId: extra.optionId } : {}),
+      ...(extra?.text !== undefined ? { text: extra.text } : {}),
+    });
+    if (sent) {
+      set((state) => ({
+        pendingInteractions: state.pendingInteractions.filter(
+          (item) => item.interactionId !== interactionId
+        ),
+      }));
+    }
+    return sent;
   },
 
   clearError: () => {
