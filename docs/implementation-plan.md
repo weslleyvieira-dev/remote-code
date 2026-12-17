@@ -242,7 +242,9 @@ flowchart TD
 - [x] Chat com streaming, Stop e anexos de imagem.
 - [x] Bottom sheet de modo/modelo, guiado por `capabilities`.
 - [x] Sessões e cards de aprovação.
-- [ ] Temas claro/escuro/sistema, manifest e service worker.
+- [x] Temas claro/escuro/sistema, manifest e service worker.
+
+> **Resumo da Fase 4:** Implementado o PWA mobile-first em React 19 + Vite + Tailwind v4 + Zustand: pareamento por QR/link (`#k=` fora do histórico e persistido no `localStorage`), reconexão automática com fila offline e E2E AES-GCM (`connectionStore`), chat com streaming em Markdown/Shiki, botão **Parar** e anexos de imagem (`chatStore` + `ChatView`), bottom sheets de modo/modelo guiados por `capabilities` (`ModeModelBar`), gestão de sessões + **Voltar para conversa ativa** (`SessionsView`), cards inline de aprovação/permissão/pergunta (`InteractionCards`), temas claro/escuro/sistema via tokens CSS (`ThemeSelector`), `manifest.webmanifest` e service worker via `vite-plugin-pwa`. **Decisões:** usar `codeToTokens` do `shiki` para evitar `dangerouslySetInnerHTML`; manter controles indisponíveis desabilitados com dica explícita segundo `capabilities()`. **Limitações / Verificação manual pendente:** testar instalação do PWA (Android Chrome e iOS Safari), fluxo completo conectado ao Antigravity e contraste visual em viewport ~390×844 nos dois temas.
 
 ### Fase 5: Comandos do VS Code (3 dias)
 - [ ] Paleta remota: busca nos comandos e execução restrita à **allowlist**, com confirmação para ações sensíveis.

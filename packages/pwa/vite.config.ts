@@ -10,13 +10,20 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      includeAssets: ["icon.svg"],
+      workbox: {
+        navigateFallback: "/index.html",
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
       manifest: {
         name: BRAND.name,
         short_name: BRAND.shortName,
         description: BRAND.description,
+        lang: "pt-BR",
         theme_color: "#f8fafc",
         background_color: "#f8fafc",
         display: "standalone",
+        orientation: "portrait",
         start_url: "/",
         icons: [
           {

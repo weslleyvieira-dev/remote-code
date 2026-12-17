@@ -1,12 +1,16 @@
 import { useState, type SyntheticEvent } from "react";
 import { BRAND } from "../theme/brand.js";
+import type { ThemeMode } from "../theme/theme.js";
+import { ThemeSelector } from "./ThemeSelector.js";
 
 interface PairingScreenProps {
   error: string | null;
   onPairUrl: (url: string) => Promise<void>;
+  themeMode: ThemeMode;
+  onChangeTheme: (mode: ThemeMode) => void;
 }
 
-export function PairingScreen({ error, onPairUrl }: PairingScreenProps) {
+export function PairingScreen({ error, onPairUrl, themeMode, onChangeTheme }: PairingScreenProps) {
   const [urlInput, setUrlInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -112,6 +116,9 @@ export function PairingScreen({ error, onPairUrl }: PairingScreenProps) {
             {submitting ? "Pareando..." : "Conectar ao VS Code"}
           </button>
         </form>
+        <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+          <ThemeSelector id="pairing-theme-select" value={themeMode} onChange={onChangeTheme} />
+        </div>
       </section>
     </main>
   );

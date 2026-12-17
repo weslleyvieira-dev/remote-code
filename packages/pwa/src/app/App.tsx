@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PairingScreen } from "../components/PairingScreen.js";
 import { ReconnectingScreen } from "../components/ReconnectingScreen.js";
+import { ThemeSelector } from "../components/ThemeSelector.js";
 import { ChatView } from "../features/chat/ChatView.js";
 import { SessionsView } from "../features/sessions/SessionsView.js";
 import { useChatStore } from "../stores/chatStore.js";
@@ -94,7 +95,14 @@ export function App() {
   }, [initFromLocation, setOffline]);
 
   if (status === "unpaired") {
-    return <PairingScreen error={error} onPairUrl={pairWithUrl} />;
+    return (
+      <PairingScreen
+        error={error}
+        onPairUrl={pairWithUrl}
+        themeMode={themeMode}
+        onChangeTheme={setThemeMode}
+      />
+    );
   }
 
   if (status !== "connected") {
@@ -156,29 +164,7 @@ export function App() {
                 borderColor: "var(--border)",
               }}
             >
-              <label htmlFor="theme-select" className="block text-sm font-medium">
-                Tema
-              </label>
-              <select
-                id="theme-select"
-                value={themeMode}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (isThemeMode(val)) {
-                    setThemeMode(val);
-                  }
-                }}
-                className="mt-2 min-h-11 w-full rounded-xl border px-3 text-sm"
-                style={{
-                  backgroundColor: "var(--bg)",
-                  borderColor: "var(--border)",
-                  color: "var(--fg)",
-                }}
-              >
-                <option value="system">Sistema</option>
-                <option value="light">Claro</option>
-                <option value="dark">Escuro</option>
-              </select>
+              <ThemeSelector value={themeMode} onChange={setThemeMode} />
             </div>
             <button
               type="button"
