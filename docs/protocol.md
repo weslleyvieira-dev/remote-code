@@ -8,6 +8,11 @@ Todas as mensagens trafegadas entre a **Extensão VS Code** (`ide`) e o **PWA** 
 2. Mudanças incompatíveis exigem incrementar `PROTOCOL_VERSION` e manter compatibilidade com a versão anterior durante o piloto.
 3. Toda alteração de schema em `packages/protocol` exige atualização de testes e deste documento.
 
+## Criptografia E2E e pareamento
+
+- **Envelope cifrado (`EncryptedEnvelope`)**: `{ v: 1, alg: "A256GCM", iv, ct }`, onde `iv` (12 bytes aleatórios) e `ct` (ciphertext + tag GCM de 128 bits) são codificados em `base64url` sem padding.
+- **Chave e pareamento**: a extensão gera um `token` de sala (≥ 256 bits) e uma chave simétrica `AES-GCM` de 256 bits. O link/QR tem o formato `<baseUrl>?token=<token>#k=<keyBase64Url>`, mantendo `#k=` apenas no fragmento para que nunca seja enviado ao servidor.
+
 ## Mensagens `Client -> IDE`
 
 | `type` | Campos principais | Descrição |
