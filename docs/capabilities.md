@@ -26,7 +26,7 @@ O comando `Remote Code Spike: Validate Antigravity Capabilities` registra a disp
 | Listar/trocar modelo | RPC `GetCascadeModelConfigData` / `GetAvailableModels` + `SendUserCascadeMessage` / UI `antigravity.dynamic.toggleModelSelector` | ⚠️ | Listagem oficial via RPC HTTP 200 (`clientModelConfigs`, `groupedModels`); não há comando nem RPC `SetCascadeModel` (404) — troca programática depende do payload de `SendUserCascadeMessage` |
 | Listar/trocar modo (Planning/Fast) | Sem comando ou setting oficial | ❌ | Nenhum comando `antigravity.*`, setting em `packageJSON` ou API `vscode.lm` expõe troca de modo Planning/Fast |
 | Workflows / skills / subagents | Prefixo `/` no prompt | ⚠️ | Sem comando dedicado; workflows/skills são acionados via texto do prompt (`/nome`) |
-| Uso de tokens / métricas | Dados da trajetória | ⬜ | A investigar |
+| Uso de tokens / métricas | `GetUserStatus` / dados da trajetória (`GetAllCascadeTrajectories`) | ⚠️ | `GetUserStatus` e `GetAllCascadeTrajectories` respondem HTTP 200 via `exports`, mas campos de métricas não foram inspecionados sem trajetória ativa |
 
 ## `exports` públicos de `google.google-antigravity`
 

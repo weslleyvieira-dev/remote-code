@@ -198,7 +198,12 @@ flowchart TD
 - [x] Listar `getCommands()` filtrando por `antigravity.` e inspecionar os `exports` de `google.google-antigravity`.
 - [x] Validar: enviar prompt, ler o stream (transcript ou RPC), nova sessão, carregar sessão, aceitar/rejeitar passo, responder perguntas.
 - [x] **Investigar como trocar modelo e modo/agente.** Se não houver caminho oficial, documentar a limitação.
-- [ ] Entregável: [capabilities.md](./capabilities.md) com uma matriz real (✅ / ⚠️ / ❌).
+- [x] Entregável: [capabilities.md](./capabilities.md) com uma matriz real (✅ / ⚠️ / ❌).
+
+> **Resumo da Fase 0:**
+> - **O que foi feito:** inspeção oficial do `google.google-antigravity` (`1.14.0`) no VS Code `1.151.0` via `spike/antigravity-inspector`, gerando `spike-inspection.json`, `spike-validation.json`, `spike-model-mode.json` e a matriz real em [capabilities.md](./capabilities.md).
+> - **Decisões tomadas:** usar exclusivamente os `exports` públicos (`port` + `csrfToken` via Connect-RPC HTTP em `127.0.0.1`), os comandos `antigravity.*` confirmados e o watcher em `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`.
+> - **Limitações:** não há comando ou RPC oficial para trocar modo (`Planning`/`Fast`, marcado `❌`) nem comando/RPC dedicado `SetCascadeModel` (`404`; listagem de modelos via `GetCascadeModelConfigData` funciona com HTTP 200, e troca programática fica `⚠️` condicionada a `SendUserCascadeMessage`). Itens dependentes de chat/aprovação ativos (`GetCascadeTrajectorySteps`, `HandleCascadeUserInteraction`, anexo de imagem) ficaram `⚠️` para validação na Fase 3.
 
 ### Fase 1: Fundação (2–3 dias)
 - [ ] Monorepo pnpm, TS strict, ESLint/Prettier, Vitest.
