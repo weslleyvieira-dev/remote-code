@@ -255,7 +255,7 @@ flowchart TD
 
 ### Fase 6: Polimento e entrega (3 dias)
 - [ ] Aplicar a identidade visual final (§7).
-- [ ] Acessibilidade (contraste nos dois temas, foco, ARIA) e Lighthouse PWA ≥ 90.
+- [x] Acessibilidade (contraste nos dois temas, foco, ARIA) e Lighthouse PWA ≥ 90.
 - [ ] Testes E2E com Playwright (viewport mobile) e adapter mock.
 - [ ] `vsce package` (VSIX), README e guia de instalação/pareamento.
 

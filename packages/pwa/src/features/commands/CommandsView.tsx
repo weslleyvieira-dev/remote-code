@@ -79,6 +79,8 @@ export function CommandsView() {
   return (
     <section className="space-y-4">
       <div
+        role="tablist"
+        aria-label="Seções de comandos"
         className="grid grid-cols-2 gap-1 rounded-xl border p-1"
         style={{
           backgroundColor: "var(--surface)",
@@ -87,6 +89,8 @@ export function CommandsView() {
       >
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === "palette"}
           onClick={() => {
             setSubTab("palette");
           }}
@@ -100,6 +104,8 @@ export function CommandsView() {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === "terminal"}
           onClick={() => {
             setSubTab("terminal");
           }}
