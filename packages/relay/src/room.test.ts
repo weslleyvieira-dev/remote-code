@@ -96,9 +96,21 @@ describe("Relay Worker", () => {
     expect(await res?.json()).toEqual({ ok: true, v: 1 });
   });
 
-  it("returns 404 for unknown paths and 405 for non-GET", async () => {
+  it("returns 404 for unknown paths without ASSETS and delegates to ASSETS when present", async () => {
     const notFound = await callWorker(new Request("https://relay.example/other"), mockEnv);
     expect(notFound?.status).toBe(404);
+
+    const envWithAssets: RelayEnv = {
+      ...mockEnv,
+      ASSETS: {
+        fetch: (req: Request) =>
+          Promise.resolve(new Response(`asset:${new URL(req.url).pathname}`, { status: 200 })),
+      } as unknown as Fetcher,
+    };
+
+    const pwaRoot = await callWorker(new Request("https://relay.example/"), envWithAssets);
+    expect(pwaRoot?.status).toBe(200);
+    expect(await pwaRoot?.text()).toBe("asset:/");
 
     const methodNotAllowed = await callWorker(
       new Request(`https://relay.example/ws?token=${VALID_TOKEN}&role=ide`, {

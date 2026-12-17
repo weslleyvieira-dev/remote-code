@@ -14,6 +14,7 @@ export type RoomRole = z.infer<typeof roleSchema>;
 
 export interface RelayEnv {
   ROOMS: DurableObjectNamespace;
+  ASSETS?: Fetcher;
 }
 
 interface RateWindow {
