@@ -208,7 +208,12 @@ flowchart TD
 ### Fase 1: Fundação (2–3 dias)
 - [x] Monorepo pnpm, TS strict, ESLint/Prettier, Vitest.
 - [x] `protocol` com schemas zod e testes.
-- [ ] Tokens de tema (claro/escuro) e um arquivo único de marca com placeholders.
+- [x] Tokens de tema (claro/escuro) e um arquivo único de marca com placeholders.
+
+> **Resumo da Fase 1:**
+> - **O que foi feito:** monorepo `pnpm` (`protocol`, `extension`, `pwa`, `relay`) com TS `strict`, ESLint sem `any`, Prettier, Vitest e scripts raiz; protocolo v1 com schemas Zod em `packages/protocol` e [docs/protocol.md](./protocol.md); tokens CSS claro/escuro (`--bg`, `--surface`, `--border`, `--fg`, `--muted`, `--accent`, `--accent-fg`, `--success`, `--warning`, `--danger`, `--info`), helpers de tema (`light`/`dark`/`system` + `theme-color`) e arquivos únicos de marca placeholder (`packages/pwa/src/theme/brand.ts` e `packages/extension/src/brand.ts`).
+> - **Decisões tomadas:** escopo do ESLint `strictTypeChecked` restrito a `packages/**/*.ts(x)`, `*.md` ignorado no Prettier para preservar docs existentes, e separação estrita de dependências entre pacotes (sem imports cruzados entre `extension`, `pwa` e `relay`).
+> - **Limitações:** identidade visual definitiva (nome, logo e paleta final) permanece como placeholder até a Fase 6, conforme §7.
 
 ### Fase 2: Relay Cloudflare (3–4 dias)
 - [ ] Worker com rotas `/ws?token&role=ide|client`, Durable Object `Room` com Hibernation API, heartbeat e limite de clientes por sala.
