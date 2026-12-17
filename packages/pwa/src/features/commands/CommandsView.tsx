@@ -3,6 +3,13 @@ import { useEffect, useState, type SyntheticEvent } from "react";
 import { BottomSheet } from "../../components/BottomSheet.js";
 import { selectActiveCapabilities, useChatStore } from "../../stores/chatStore.js";
 import { useCommandsStore } from "../../stores/commandsStore.js";
+import {
+  DEFAULT_QUICK_SHORTCUTS,
+  loadQuickShortcutIds,
+  resolveQuickShortcuts,
+  saveQuickShortcutIds,
+  toggleShortcutId,
+} from "./quickShortcuts.js";
 
 export function CommandsView() {
   const commands = useCommandsStore((s) => s.commands);
@@ -26,6 +33,16 @@ export function CommandsView() {
 
   const [query, setQuery] = useState("");
   const [confirmTarget, setConfirmTarget] = useState<CommandSummary | null>(null);
+  const [shortcutIds, setShortcutIds] = useState<string[]>(() => loadQuickShortcutIds());
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+
+  const quickShortcuts = resolveQuickShortcuts(shortcutIds, commands);
+  const configurableCommands = commands.length > 0 ? commands : DEFAULT_QUICK_SHORTCUTS;
+
+  const updateShortcuts = (nextIds: string[]) => {
+    setShortcutIds(nextIds);
+    saveQuickShortcutIds(nextIds);
+  };
 
   useEffect(() => {
     if (canRunCommands) {
@@ -102,6 +119,102 @@ export function CommandsView() {
           </button>
         </div>
       ) : null}
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: "var(--muted)" }}
+          >
+            Atalhos rápidos
+          </h3>
+          <button
+            type="button"
+            onClick={() => {
+              setIsConfigOpen(true);
+            }}
+            className="min-h-11 rounded-xl px-2.5 text-xs font-semibold"
+            style={{ color: "var(--accent)" }}
+          >
+            Configurar
+          </button>
+        </div>
+
+        {quickShortcuts.length === 0 ? (
+          <p className="text-xs" style={{ color: "var(--muted)" }}>
+            Nenhum atalho configurado. Toque em Configurar para adicionar.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {quickShortcuts.map((shortcut) => (
+              <button
+                key={shortcut.id}
+                type="button"
+                disabled={!canRunCommands || runningCommandId === shortcut.id}
+                onClick={() => {
+                  handleTrigger(shortcut);
+                }}
+                className="min-h-11 truncate rounded-xl border px-3 text-left text-xs font-semibold disabled:opacity-50"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--fg)",
+                }}
+              >
+                {shortcut.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: "var(--muted)" }}
+          >
+            Atalhos rápidos
+          </h3>
+          <button
+            type="button"
+            onClick={() => {
+              setIsConfigOpen(true);
+            }}
+            className="min-h-11 rounded-xl px-2.5 text-xs font-semibold"
+            style={{ color: "var(--accent)" }}
+          >
+            Configurar
+          </button>
+        </div>
+
+        {quickShortcuts.length === 0 ? (
+          <p className="text-xs" style={{ color: "var(--muted)" }}>
+            Nenhum atalho configurado. Toque em Configurar para adicionar.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {quickShortcuts.map((shortcut) => (
+              <button
+                key={shortcut.id}
+                type="button"
+                disabled={!canRunCommands || runningCommandId === shortcut.id}
+                onClick={() => {
+                  handleTrigger(shortcut);
+                }}
+                className="min-h-11 truncate rounded-xl border px-3 text-left text-xs font-semibold disabled:opacity-50"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  color: "var(--fg)",
+                }}
+              >
+                {shortcut.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <form onSubmit={handleSearch} className="flex gap-2">
         <input
@@ -241,6 +354,67 @@ export function CommandsView() {
             </div>
           </div>
         ) : null}
+      </BottomSheet>
+
+      <BottomSheet
+        open={isConfigOpen}
+        title="Configurar atalhos rápidos"
+        onClose={() => {
+          setIsConfigOpen(false);
+        }}
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              Escolha os comandos exibidos nos atalhos rápidos.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                updateShortcuts(DEFAULT_QUICK_SHORTCUTS.map((s) => s.id));
+              }}
+              className="min-h-11 shrink-0 px-2 text-xs font-semibold"
+              style={{ color: "var(--accent)" }}
+            >
+              Restaurar padrão
+            </button>
+          </div>
+          <div className="space-y-2">
+            {configurableCommands.map((cmd) => {
+              const checked = shortcutIds.includes(cmd.id);
+              return (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={checked}
+                  onClick={() => {
+                    updateShortcuts(toggleShortcutId(shortcutIds, cmd.id));
+                  }}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left"
+                  style={{
+                    backgroundColor: "var(--bg)",
+                    borderColor: checked ? "var(--accent)" : "var(--border)",
+                    color: "var(--fg)",
+                  }}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium">{cmd.title}</div>
+                    <div className="truncate text-xs" style={{ color: "var(--muted)" }}>
+                      {cmd.id}
+                    </div>
+                  </div>
+                  <span
+                    className="shrink-0 text-xs font-semibold"
+                    style={{ color: checked ? "var(--accent)" : "var(--muted)" }}
+                  >
+                    {checked ? "Ativo" : "Inativo"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </BottomSheet>
     </section>
   );

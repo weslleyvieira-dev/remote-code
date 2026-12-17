@@ -248,7 +248,7 @@ flowchart TD
 
 ### Fase 5: Comandos do VS Code (3 dias)
 - [x] Paleta remota: busca nos comandos e execução restrita à **allowlist**, com confirmação para ações sensíveis.
-- [ ] Atalhos rápidos configuráveis (salvar tudo, rodar task, git, abrir arquivo).
+- [x] Atalhos rápidos configuráveis (salvar tudo, rodar task, git, abrir arquivo).
 - [ ] Terminal: enviar comando e ver a saída (Shell Integration API).
 
 ### Fase 6: Polimento e entrega (3 dias)
