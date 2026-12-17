@@ -1,0 +1,182 @@
+{
+  "timestamp": "2026-12-17T13:41:30.221Z",
+  "environment": {
+    "vscodeVersion": "1.151.0",
+    "antigravityVersion": "1.14.0"
+  },
+  "contributedSettings": [
+    {
+      "title": "Antigravity",
+      "properties": {
+        "antigravity.keybindingScheme": {
+          "type": "string",
+          "enum": [
+            "vscode",
+            "agy"
+          ],
+          "default": "vscode"
+        },
+        "antigravity.serverPort": {
+          "type": "number",
+          "enum": null,
+          "default": 0
+        },
+        "antigravity.serverStartupTimeoutMs": {
+          "type": "number",
+          "enum": null,
+          "default": 60000
+        },
+        "antigravity.heartbeatIntervalMs": {
+          "type": "number",
+          "enum": null,
+          "default": 15000
+        },
+        "antigravity.enableTelemetry": {
+          "type": "boolean",
+          "enum": null,
+          "default": true
+        },
+        "antigravity.enableInlineDiff": {
+          "type": "boolean",
+          "enum": null,
+          "default": true
+        },
+        "antigravity.autoAcceptOnChat": {
+          "type": "boolean",
+          "enum": null,
+          "default": true
+        },
+        "antigravity.autoOpenFiles": {
+          "type": "boolean",
+          "enum": null,
+          "default": false
+        },
+        "antigravity.enableComments": {
+          "type": "boolean",
+          "enum": null,
+          "default": true
+        },
+        "antigravity.caCertificates": {
+          "type": "string",
+          "enum": null,
+          "default": ""
+        },
+        "antigravity.releaseBaseUrl": {
+          "type": "string",
+          "enum": null,
+          "default": ""
+        },
+        "antigravity.serverArgs": {
+          "type": "array",
+          "enum": null,
+          "default": []
+        },
+        "antigravity.channel": {
+          "type": "string",
+          "enum": null,
+          "default": "production"
+        }
+      }
+    }
+  ],
+  "vscodeLm": {
+    "available": true,
+    "modelsCount": 7,
+    "models": [
+      {
+        "id": "gpt-4o-mini",
+        "vendor": "copilot",
+        "family": "gpt-4o-mini",
+        "name": "GPT-4o mini"
+      },
+      {
+        "id": "auto",
+        "vendor": "copilot",
+        "family": "albatross",
+        "name": "Auto"
+      },
+      {
+        "id": "copilot-utility-small",
+        "vendor": "copilot",
+        "family": "copilot-utility-small",
+        "name": "GPT-4o mini"
+      },
+      {
+        "id": "copilot-utility",
+        "vendor": "copilot",
+        "family": "copilot-utility",
+        "name": "GPT-4.1"
+      },
+      {
+        "id": "copilot-dictation-cleanup-nano",
+        "vendor": "copilot",
+        "family": "copilot-dictation-cleanup-nano",
+        "name": "GPT-5.4 nano"
+      },
+      {
+        "id": "copilot-dictation-cleanup-luna",
+        "vendor": "copilot",
+        "family": "copilot-dictation-cleanup-luna",
+        "name": "GPT-5.6 Luna"
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "vendor": "copilot",
+        "family": "gpt-5.6-luna",
+        "name": "GPT-5.6 Luna"
+      }
+    ],
+    "error": null
+  },
+  "rpcProbes": {
+    "GetUserStatus": {
+      "ok": true,
+      "status": 200,
+      "topKeys": [
+        "userStatus"
+      ]
+    },
+    "GetCascadeModelConfigData": {
+      "ok": true,
+      "status": 200,
+      "topKeys": [
+        "clientModelConfigs",
+        "clientModelSorts",
+        "defaultOverrideModelConfig",
+        "groupedModels"
+      ]
+    },
+    "GetModelConfigs": {
+      "ok": false,
+      "status": 404,
+      "topKeys": []
+    },
+    "GetAvailableModels": {
+      "ok": true,
+      "status": 200,
+      "topKeys": [
+        "response"
+      ]
+    },
+    "SetCascadeModel": {
+      "ok": false,
+      "status": 404,
+      "topKeys": []
+    },
+    "UpdateCascadeConfig": {
+      "ok": false,
+      "status": 404,
+      "topKeys": []
+    },
+    "SendUserCascadeMessage": {
+      "ok": false,
+      "status": 400,
+      "topKeys": []
+    },
+    "StartCascade": {
+      "ok": false,
+      "status": 400,
+      "topKeys": []
+    }
+  }
+}

@@ -23,9 +23,9 @@ O comando `Remote Code Spike: Validate Antigravity Capabilities` registra a disp
 | Aceitar/rejeitar passo | `antigravity.acceptAllChanges` / `rejectAllChanges` / `antigravity.prioritized.agent*` | ✅ | Comandos executaram sem erro (`acceptAgentStep`/`rejectAgentStep` não existem na v1.14.0) |
 | Responder pergunta/permissão | RPC `HandleCascadeUserInteraction` (via `exports`) | ⚠️ | Rota Connect-RPC confirmada (HTTP 400 para `{}`); falta testar com card de interação ativo |
 | Parar execução | `antigravity.dynamic.interruptAgent` | ✅ | Executou sem erro ("Cancel / Stop Generation") |
-| Listar/trocar modelo | `antigravity.dynamic.toggleModelSelector` / RPC | ⬜ | Comando de UI encontrado; troca programática a investigar |
-| Listar/trocar modo (Planning/Fast) | A investigar | ⬜ | Nenhum comando explícito de modo encontrado em `antigravity.*` |
-| Workflows / skills / subagents | A investigar | ⬜ | Nenhum comando explícito encontrado em `antigravity.*` |
+| Listar/trocar modelo | RPC `GetCascadeModelConfigData` / `GetAvailableModels` + `SendUserCascadeMessage` / UI `antigravity.dynamic.toggleModelSelector` | ⚠️ | Listagem oficial via RPC HTTP 200 (`clientModelConfigs`, `groupedModels`); não há comando nem RPC `SetCascadeModel` (404) — troca programática depende do payload de `SendUserCascadeMessage` |
+| Listar/trocar modo (Planning/Fast) | Sem comando ou setting oficial | ❌ | Nenhum comando `antigravity.*`, setting em `packageJSON` ou API `vscode.lm` expõe troca de modo Planning/Fast |
+| Workflows / skills / subagents | Prefixo `/` no prompt | ⚠️ | Sem comando dedicado; workflows/skills são acionados via texto do prompt (`/nome`) |
 | Uso de tokens / métricas | Dados da trajetória | ⬜ | A investigar |
 
 ## `exports` públicos de `google.google-antigravity`

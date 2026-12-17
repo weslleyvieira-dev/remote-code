@@ -462,6 +462,128 @@ async function runValidation(output) {
 }
 
 /**
+ * Investigates official ways to list/switch model and mode/agent in Antigravity.
+ * @param {vscode.OutputChannel} output
+ */
+async function runModelModeInvestigation(output) {
+  output.clear();
+  output.show(true);
+  output.appendLine("[Remote Code Spike] Investigating model and mode/agent options...");
+
+  const targetExt = vscode.extensions.getExtension("google.google-antigravity");
+  if (!targetExt) {
+    output.appendLine("[Remote Code Spike] google.google-antigravity not found.");
+    return;
+  }
+  if (!targetExt.isActive) {
+    await targetExt.activate();
+  }
+
+  const configContrib = targetExt.packageJSON?.contributes?.configuration;
+  const configSections = Array.isArray(configContrib) ? configContrib : configContrib ? [configContrib] : [];
+  const contributedSettings = configSections.map((section) => {
+    const props = section?.properties && typeof section.properties === "object" ? section.properties : {};
+    /** @type {Record<string, unknown>} */
+    const summarizedProps = {};
+    for (const [key, schema] of Object.entries(props)) {
+      if (schema && typeof schema === "object") {
+        const s = /** @type {Record<string, unknown>} */ (schema);
+        summarizedProps[key] = {
+          type: s.type ?? null,
+          enum: Array.isArray(s.enum) ? s.enum : null,
+          default: s.default ?? null,
+        };
+      }
+    }
+    return {
+      title: section?.title ?? null,
+      properties: summarizedProps,
+    };
+  });
+
+  let lmModels = [];
+  let lmError = null;
+  try {
+    if (vscode.lm && typeof vscode.lm.selectChatModels === "function") {
+      const models = await vscode.lm.selectChatModels();
+      lmModels = models.map((m) => ({
+        id: m.id,
+        vendor: m.vendor,
+        family: m.family,
+        name: m.name,
+      }));
+    }
+  } catch (err) {
+    lmError = err instanceof Error ? err.message : String(err);
+  }
+
+  const exportsObj = /** @type {{ port?: number; csrfToken?: string } | undefined} */ (targetExt.exports);
+  const port = exportsObj?.port;
+  const csrfToken = exportsObj?.csrfToken;
+
+  const candidateRpcMethods = [
+    "GetUserStatus",
+    "GetCascadeModelConfigData",
+    "GetModelConfigs",
+    "GetAvailableModels",
+    "SetCascadeModel",
+    "UpdateCascadeConfig",
+    "SendUserCascadeMessage",
+    "StartCascade",
+  ];
+
+  /** @type {Record<string, unknown>} */
+  const rpcProbes = {};
+  if (typeof port === "number" && typeof csrfToken === "string") {
+    for (const method of candidateRpcMethods) {
+      const res = await probeRpc(port, csrfToken, method, {});
+      rpcProbes[method] = {
+        ok: res.ok,
+        status: res.status ?? null,
+        topKeys:
+          res.ok && res.status === 200 && res.data && typeof res.data === "object"
+            ? Object.keys(/** @type {Record<string, unknown>} */ (res.data))
+            : [],
+      };
+    }
+  }
+
+  const report = {
+    timestamp: new Date().toISOString(),
+    environment: {
+      vscodeVersion: vscode.version,
+      antigravityVersion: targetExt.packageJSON?.version ?? null,
+    },
+    contributedSettings,
+    vscodeLm: {
+      available: Boolean(vscode.lm && typeof vscode.lm.selectChatModels === "function"),
+      modelsCount: lmModels.length,
+      models: lmModels,
+      error: lmError,
+    },
+    rpcProbes,
+  };
+
+  const jsonText = JSON.stringify(report, null, 2);
+  output.appendLine(jsonText);
+
+  const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+  if (workspaceFolder) {
+    const outPath = path.join(workspaceFolder.uri.fsPath, "docs", "spike-model-mode.json");
+    fs.writeFileSync(outPath, `${jsonText}\n`, "utf8");
+    output.appendLine(`\n[Remote Code Spike] Model/mode report written to: ${outPath}`);
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(outPath));
+    await vscode.window.showTextDocument(doc, { preview: false });
+  } else {
+    const doc = await vscode.workspace.openTextDocument({
+      content: jsonText,
+      language: "json",
+    });
+    await vscode.window.showTextDocument(doc, { preview: false });
+  }
+}
+
+/**
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
@@ -477,6 +599,13 @@ function activate(context) {
     vscode.commands.registerCommand("remoteCodeSpike.validateAntigravity", () => {
       void runValidation(output).catch((err) => {
         output.appendLine(`[Remote Code Spike] Validation failed: ${err instanceof Error ? err.message : String(err)}`);
+      });
+    })
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand("remoteCodeSpike.investigateModelAndMode", () => {
+      void runModelModeInvestigation(output).catch((err) => {
+        output.appendLine(`[Remote Code Spike] Investigation failed: ${err instanceof Error ? err.message : String(err)}`);
       });
     })
   );
