@@ -257,7 +257,9 @@ flowchart TD
 - [ ] Aplicar a identidade visual final (§7).
 - [x] Acessibilidade (contraste nos dois temas, foco, ARIA) e Lighthouse PWA ≥ 90.
 - [x] Testes E2E com Playwright (viewport mobile) e adapter mock.
-- [ ] `vsce package` (VSIX), README e guia de instalação/pareamento.
+- [x] `vsce package` (VSIX), README e guia de instalação/pareamento.
+
+> **Resumo da Fase 6:** Concluídos os itens técnicos da Fase 6: foco visível (`:focus-visible`), semântica ARIA (`tablist`/`tab`), metadados Lighthouse PWA, teste automatizado de contraste WCAG AA (`>= 4.5:1`) nos dois temas, suíte E2E mobile (`390×844`) em Playwright com WebSocket cifrado E2E mockado, empacotamento VSIX via `@vscode/vsce` (`remote-code-extension-0.0.1.vsix`), [README.md](../README.md) e [guia de instalação e pareamento](installation-and-pairing.md). **Pendência:** apenas o item `Aplicar a identidade visual final (§7)` permanece em aberto aguardando definição de nome, logo e paleta finais pelo dono do projeto.
 
 ---
 

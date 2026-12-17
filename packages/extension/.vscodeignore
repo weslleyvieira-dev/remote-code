@@ -1,0 +1,9 @@
+.vscode/**
+src/**
+tsconfig.json
+**/*.ts
+**/*.map
+node_modules/**
+!dist/extension.js
+!assets/**
+!package.json

@@ -1,8 +1,14 @@
 {
-  "name": "@remote-code/extension",
+  "name": "remote-code-extension",
   "displayName": "Remote Code",
   "description": "Controle o VS Code e o Antigravity pelo celular via relay cifrado ponta a ponta.",
   "version": "0.0.1",
+  "publisher": "remote-code",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/weslleyvieira-dev/remote-code"
+  },
   "private": true,
   "type": "module",
   "main": "./dist/extension.js",
@@ -119,10 +125,12 @@
     "@types/qrcode": "^1.5.6",
     "@types/vscode": "^1.107.0",
     "@types/ws": "^8.18.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap"
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap",
+    "package": "pnpm build && vsce package --no-dependencies"
   }
 }

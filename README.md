@@ -1,31 +1,50 @@
 # Remote Code *(nome provisório)*
 
-Controle o **VS Code local e seus agentes de IA pelo celular**. O projeto é um PWA mobile-first (tema claro/escuro) conectado a uma extensão do VS Code por meio de um relay na Cloudflare.
+Controle o **VS Code local e o agente Antigravity pelo celular**, com criptografia ponta a ponta (AES-GCM), PWA mobile-first (temas claro, escuro e sistema) e relay Cloudflare Workers + Durable Objects.
 
-> **Status:** 📐 planejamento. O piloto integra apenas o **Antigravity**.
+> **Status:** piloto funcional para **Antigravity**. Identidade visual definitiva pendente ([docs/branding.md](docs/branding.md)).
 
-## Componentes
-
-| Pacote | Descrição |
-|---|---|
-| `packages/extension` | Extensão VS Code: conecta ao relay, integra o Antigravity e expõe comandos do VS Code |
-| `packages/pwa` | Site/PWA em React + Vite, otimizado para celular |
-| `packages/relay` | Cloudflare Worker + Durable Objects: pareamento, roteamento WebSocket (E2E) e hospedagem do PWA |
-| `packages/protocol` | Tipos e schemas compartilhados das mensagens |
+## Arquitetura
 
 ```mermaid
 flowchart LR
-  P["Celular (PWA)"] -- "WSS (E2E)" --> R["Relay Cloudflare"]
-  E["Extensão VS Code"] -- "WSS de saída (E2E)" --> R
+  P["Celular (PWA)"] -- "WSS (AES-GCM)" --> R["Relay Cloudflare"]
+  E["Extensão VS Code"] -- "WSS de saída (AES-GCM)" --> R
   E --> A["Antigravity"]
+```
+
+| Pacote | Descrição |
+|---|---|
+| `packages/protocol` | Tipos e schemas `zod` compartilhados + helpers AES-GCM |
+| `packages/extension` | Extensão VS Code: conexão ao relay, `AntigravityAdapter`, comandos e terminal |
+| `packages/pwa` | PWA React 19 + Vite + Tailwind v4 + Zustand + Workbox |
+| `packages/relay` | Cloudflare Worker + Durable Objects (Hibernation API) |
+
+## Scripts principais
+
+```powershell
+pnpm install       # instala dependências do workspace
+pnpm lint          # ESLint + Prettier
+pnpm typecheck     # verificação TypeScript strict em todos os pacotes
+pnpm test          # suíte unitária/integração (Vitest)
+pnpm build         # build de produção de todos os pacotes
+pnpm test:e2e      # testes E2E mobile com Playwright
+```
+
+Para empacotar a extensão VS Code em `.vsix`:
+
+```powershell
+pnpm --filter remote-code-extension package
 ```
 
 ## Documentação
 
+- [Guia de instalação e pareamento](docs/installation-and-pairing.md)
 - [Plano de implementação](docs/implementation-plan.md)
-- [Matriz de capacidades do Antigravity](docs/capabilities.md), a ser preenchida no spike (Fase 0)
-- [Identidade visual](docs/branding.md): definições pendentes (nome, logo, paleta)
-- [AGENTS.md](AGENTS.md): diretrizes para agentes de IA desenvolverem o projeto
+- [Especificação do protocolo](docs/protocol.md)
+- [Matriz de capacidades do Antigravity](docs/capabilities.md)
+- [Identidade visual](docs/branding.md)
+- [AGENTS.md](AGENTS.md)
 
 ## Referência
 
