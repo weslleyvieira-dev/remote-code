@@ -216,7 +216,7 @@ flowchart TD
 > - **Limitações:** identidade visual definitiva (nome, logo e paleta final) permanece como placeholder até a Fase 6, conforme §7.
 
 ### Fase 2: Relay Cloudflare (3–4 dias)
-- [ ] Worker com rotas `/ws?token&role=ide|client`, Durable Object `Room` com Hibernation API, heartbeat e limite de clientes por sala.
+- [x] Worker com rotas `/ws?token&role=ide|client`, Durable Object `Room` com Hibernation API, heartbeat e limite de clientes por sala.
 - [ ] Rate limit, tamanho máximo de mensagem e expiração de salas ociosas.
 - [ ] E2E:
   - chave AES-GCM gerada pela extensão;
