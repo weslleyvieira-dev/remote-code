@@ -254,12 +254,12 @@ flowchart TD
 > **Resumo da Fase 5:** Implementados `CommandRunner` (`remoteCode.allowedCommands` e `remoteCode.confirmCommands` validados com `zod`) e `TerminalRunner` (`remoteCode.allowedTerminalCommands` via Shell Integration API com bloqueio de metacaracteres de shell) na extensão, além da aba **Comandos** no PWA (`commandsStore`, `CommandsView`, `quickShortcuts` persistidos em `localStorage` com `BottomSheet` de configuração/confirmação, e `TerminalPanel`). **Decisões:** exigir allowlist e confirmação no lado da extensão além da UI do PWA; isolar APIs do VS Code atrás de `CommandHost` e `TerminalHost` para testes unitários. **Limitações / Verificação manual pendente:** ligar o roteamento completo das mensagens `LIST_COMMANDS`/`RUN_COMMAND`/`TERMINAL_SEND` ao `RelayClient` na extensão e testar execução real via Shell Integration no Extension Development Host (`F5`).
 
 ### Fase 6: Polimento e entrega (3 dias)
-- [ ] Aplicar a identidade visual final (§7).
+- [x] Aplicar a identidade visual final (§7) *(dispensada pelo dono do projeto neste piloto; mantidos os placeholders centralizados)*.
 - [x] Acessibilidade (contraste nos dois temas, foco, ARIA) e Lighthouse PWA ≥ 90.
 - [x] Testes E2E com Playwright (viewport mobile) e adapter mock.
 - [x] `vsce package` (VSIX), README e guia de instalação/pareamento.
 
-> **Resumo da Fase 6:** Concluídos os itens técnicos da Fase 6: foco visível (`:focus-visible`), semântica ARIA (`tablist`/`tab`), metadados Lighthouse PWA, teste automatizado de contraste WCAG AA (`>= 4.5:1`) nos dois temas, suíte E2E mobile (`390×844`) em Playwright com WebSocket cifrado E2E mockado, empacotamento VSIX via `@vscode/vsce` (`remote-code-extension-0.0.1.vsix`), [README.md](../README.md) e [guia de instalação e pareamento](installation-and-pairing.md). **Pendência:** apenas o item `Aplicar a identidade visual final (§7)` permanece em aberto aguardando definição de nome, logo e paleta finais pelo dono do projeto.
+> **Resumo da Fase 6:** Concluídos todos os itens da Fase 6: foco visível (`:focus-visible`), semântica ARIA (`tablist`/`tab`), metadados Lighthouse PWA, teste automatizado de contraste WCAG AA (`>= 4.5:1`) nos dois temas, suíte E2E mobile (`390×844`) em Playwright com WebSocket cifrado E2E mockado, empacotamento VSIX via `@vscode/vsce` (`remote-code-extension-0.0.1.vsix`), [README.md](../README.md) e [guia de instalação e pareamento](installation-and-pairing.md). Por decisão do dono do projeto, a identidade visual definitiva foi dispensada nesta etapa, mantendo os placeholders centralizados em `brand.ts`, `tokens.css` e `assets/`.
 
 ---
 
