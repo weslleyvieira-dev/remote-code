@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+build/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.vsix
+*.log
+coverage/
+.DS_Store
+Thumbs.db
