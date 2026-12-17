@@ -217,7 +217,7 @@ flowchart TD
 
 ### Fase 2: Relay Cloudflare (3–4 dias)
 - [x] Worker com rotas `/ws?token&role=ide|client`, Durable Object `Room` com Hibernation API, heartbeat e limite de clientes por sala.
-- [ ] Rate limit, tamanho máximo de mensagem e expiração de salas ociosas.
+- [x] Rate limit, tamanho máximo de mensagem e expiração de salas ociosas.
 - [ ] E2E:
   - chave AES-GCM gerada pela extensão;
   - a chave vai no fragmento `#k=` do link/QR, que não chega ao servidor;

@@ -1,6 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker, { type RelayEnv } from "./index.js";
-import { HEARTBEAT_PING, HEARTBEAT_PONG, MAX_CLIENTS_PER_ROOM, Room } from "./room.js";
+import {
+  HEARTBEAT_PING,
+  HEARTBEAT_PONG,
+  IDLE_TIMEOUT_MS,
+  MAX_CLIENTS_PER_ROOM,
+  MAX_MESSAGE_BYTES,
+  RATE_LIMIT_MAX_MESSAGES,
+  RATE_LIMIT_WINDOW_MS,
+  Room,
+} from "./room.js";
 
 const VALID_TOKEN = "a".repeat(43);
 
@@ -20,6 +29,19 @@ class FakeWebSocket {
 
 class FakeDurableObjectState {
   private sockets: Array<{ ws: FakeWebSocket; tags: string[] }> = [];
+  scheduledAlarm: number | null = null;
+  deletedAll = false;
+
+  readonly storage = {
+    setAlarm: (scheduledTime: number | Date): Promise<void> => {
+      this.scheduledAlarm = scheduledTime instanceof Date ? scheduledTime.getTime() : scheduledTime;
+      return Promise.resolve();
+    },
+    deleteAll: (): Promise<void> => {
+      this.deletedAll = true;
+      return Promise.resolve();
+    },
+  };
 
   acceptWebSocket(ws: WebSocket, tags: string[] = []): void {
     this.sockets.push({ ws: ws as unknown as FakeWebSocket, tags });
@@ -221,5 +243,82 @@ describe("Room Durable Object", () => {
       code: 1011,
       reason: "WebSocket error",
     });
+  });
+
+  it("rejects messages exceeding MAX_MESSAGE_BYTES", () => {
+    const state = new FakeDurableObjectState();
+    const room = new Room(state as unknown as DurableObjectState);
+
+    room.fetch(makeWsRequest(`https://relay.example/ws?token=${VALID_TOKEN}&role=ide`));
+    room.fetch(makeWsRequest(`https://relay.example/ws?token=${VALID_TOKEN}&role=client`));
+
+    const [ideWs] = state.getWebSockets("ide") as unknown as FakeWebSocket[];
+    const [clientWs] = state.getWebSockets("client") as unknown as FakeWebSocket[];
+
+    const oversizedString = "x".repeat(MAX_MESSAGE_BYTES + 1);
+    room.webSocketMessage(clientWs as unknown as WebSocket, oversizedString);
+    expect(clientWs?.closedWith).toEqual({ code: 1009, reason: "Message too big" });
+    expect(ideWs?.sent).toEqual([]);
+
+    const oversizedBuffer = new ArrayBuffer(MAX_MESSAGE_BYTES + 1);
+    room.webSocketMessage(ideWs as unknown as WebSocket, oversizedBuffer);
+    expect(ideWs?.closedWith).toEqual({ code: 1009, reason: "Message too big" });
+    expect(clientWs?.sent).toEqual([]);
+  });
+
+  it("enforces per-socket rate limit and resets after window", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+      const state = new FakeDurableObjectState();
+      const room = new Room(state as unknown as DurableObjectState);
+
+      room.fetch(makeWsRequest(`https://relay.example/ws?token=${VALID_TOKEN}&role=ide`));
+      room.fetch(makeWsRequest(`https://relay.example/ws?token=${VALID_TOKEN}&role=client`));
+
+      const [ideWs] = state.getWebSockets("ide") as unknown as FakeWebSocket[];
+      const [clientWs] = state.getWebSockets("client") as unknown as FakeWebSocket[];
+
+      for (let i = 0; i < RATE_LIMIT_MAX_MESSAGES; i++) {
+        room.webSocketMessage(clientWs as unknown as WebSocket, `msg-${String(i)}`);
+      }
+      expect(clientWs?.closedWith).toBeNull();
+      expect(ideWs?.sent).toHaveLength(RATE_LIMIT_MAX_MESSAGES);
+
+      // Next message in same window triggers rate limit
+      room.webSocketMessage(clientWs as unknown as WebSocket, "overflow");
+      expect(clientWs?.closedWith).toEqual({ code: 1008, reason: "Rate limit exceeded" });
+      expect(ideWs?.sent).toHaveLength(RATE_LIMIT_MAX_MESSAGES);
+
+      // Advancing past the window allows new messages
+      vi.advanceTimersByTime(RATE_LIMIT_WINDOW_MS);
+      room.webSocketMessage(ideWs as unknown as WebSocket, "after-window");
+      expect(clientWs?.sent).toEqual(["after-window"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("schedules idle expiration alarm and cleans up room on alarm", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(1_000_000);
+      const state = new FakeDurableObjectState();
+      const room = new Room(state as unknown as DurableObjectState);
+
+      room.fetch(makeWsRequest(`https://relay.example/ws?token=${VALID_TOKEN}&role=ide`));
+      expect(state.scheduledAlarm).toBe(1_000_000 + IDLE_TIMEOUT_MS);
+
+      vi.advanceTimersByTime(5_000);
+      const [ideWs] = state.getWebSockets("ide") as unknown as FakeWebSocket[];
+      room.webSocketMessage(ideWs as unknown as WebSocket, "keep-active");
+      expect(state.scheduledAlarm).toBe(1_005_000 + IDLE_TIMEOUT_MS);
+
+      await room.alarm();
+      expect(ideWs?.closedWith).toEqual({ code: 1000, reason: "Room idle timeout" });
+      expect(state.deletedAll).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
