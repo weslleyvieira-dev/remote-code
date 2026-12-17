@@ -206,7 +206,7 @@ flowchart TD
 > - **Limitações:** não há comando ou RPC oficial para trocar modo (`Planning`/`Fast`, marcado `❌`) nem comando/RPC dedicado `SetCascadeModel` (`404`; listagem de modelos via `GetCascadeModelConfigData` funciona com HTTP 200, e troca programática fica `⚠️` condicionada a `SendUserCascadeMessage`). Itens dependentes de chat/aprovação ativos (`GetCascadeTrajectorySteps`, `HandleCascadeUserInteraction`, anexo de imagem) ficaram `⚠️` para validação na Fase 3.
 
 ### Fase 1: Fundação (2–3 dias)
-- [ ] Monorepo pnpm, TS strict, ESLint/Prettier, Vitest.
+- [x] Monorepo pnpm, TS strict, ESLint/Prettier, Vitest.
 - [ ] `protocol` com schemas zod e testes.
 - [ ] Tokens de tema (claro/escuro) e um arquivo único de marca com placeholders.
 
