@@ -59,6 +59,35 @@
           "type": "string",
           "default": "http://127.0.0.1:8787",
           "description": "URL base do Relay Cloudflare (https://... ou http://127.0.0.1:8787 em desenvolvimento)."
+        },
+        "remoteCode.allowedCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "workbench.action.files.saveAll",
+            "workbench.action.tasks.runTask",
+            "workbench.action.tasks.build",
+            "workbench.action.tasks.test",
+            "git.pull",
+            "git.push",
+            "git.sync",
+            "workbench.action.quickOpen"
+          ],
+          "description": "Lista de comandos do VS Code permitidos para execução remota."
+        },
+        "remoteCode.confirmCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "git.push",
+            "git.clean",
+            "workbench.action.tasks.terminate"
+          ],
+          "description": "Comandos sensíveis da allowlist que exigem confirmação no celular antes da execução."
         }
       }
     }

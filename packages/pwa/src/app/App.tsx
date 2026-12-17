@@ -3,8 +3,10 @@ import { PairingScreen } from "../components/PairingScreen.js";
 import { ReconnectingScreen } from "../components/ReconnectingScreen.js";
 import { ThemeSelector } from "../components/ThemeSelector.js";
 import { ChatView } from "../features/chat/ChatView.js";
+import { CommandsView } from "../features/commands/CommandsView.js";
 import { SessionsView } from "../features/sessions/SessionsView.js";
 import { useChatStore } from "../stores/chatStore.js";
+import { useCommandsStore } from "../stores/commandsStore.js";
 import { useConnectionStore } from "../stores/connectionStore.js";
 import { BRAND } from "../theme/brand.js";
 import {
@@ -67,6 +69,7 @@ export function App() {
     useConnectionStore.getState().configure({
       onIdeMessage: (message) => {
         useChatStore.getState().handleIdeMessage(message);
+        useCommandsStore.getState().handleIdeMessage(message);
       },
     });
 
@@ -154,7 +157,9 @@ export function App() {
               setActiveTab("chat");
             }}
           />
-        ) : activeTab === "settings" ? (
+        ) : activeTab === "commands" ? (
+          <CommandsView />
+        ) : (
           <section className="space-y-4">
             <h2 className="text-base font-semibold">Configurações</h2>
             <div
@@ -177,17 +182,6 @@ export function App() {
             >
               Desparear dispositivo
             </button>
-          </section>
-        ) : (
-          <section
-            className="rounded-xl border p-4 text-sm"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--border)",
-              color: "var(--muted)",
-            }}
-          >
-            Dispositivo pareado e conectado com criptografia ponta a ponta.
           </section>
         )}
       </main>
