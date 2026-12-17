@@ -228,7 +228,7 @@ flowchart TD
 
 ### Fase 3: Extensão + adapter Antigravity (1 semana)
 - [x] `RelayClient` com reconexão (backoff exponencial), status bar, sidebar com QR e `SecretStorage`.
-- [ ] `AgentAdapter` (interface genérica) + `AntigravityAdapter`:
+- [x] `AgentAdapter` (interface genérica) + `AntigravityAdapter`:
   - `detect`, `capabilities` e `sendPrompt`;
   - `listSessions`, `loadSession` e `newSession`;
   - `resolveInteraction`;
