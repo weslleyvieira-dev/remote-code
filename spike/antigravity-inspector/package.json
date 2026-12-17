@@ -1,0 +1,25 @@
+{
+  "name": "antigravity-inspector-spike",
+  "displayName": "Remote Code Spike: Antigravity Inspector",
+  "description": "Temporary Fase 0 spike extension to list antigravity.* commands and inspect google.google-antigravity exports.",
+  "version": "0.0.1",
+  "publisher": "remote-code-spike",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "remoteCodeSpike.inspectAntigravity",
+        "title": "Remote Code Spike: Inspect Antigravity"
+      }
+    ]
+  }
+}

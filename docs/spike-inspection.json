@@ -1,0 +1,270 @@
+{
+  "timestamp": "2026-12-17T13:18:02.991Z",
+  "environment": {
+    "vscodeVersion": "1.151.0",
+    "appName": "Visual Studio Code",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "antigravityDotCommands": [
+    "antigravity.acceptAllChanges",
+    "antigravity.addContext",
+    "antigravity.addFileToChat",
+    "antigravity.cancelComment",
+    "antigravity.commentForSelection",
+    "antigravity.createComment",
+    "antigravity.deleteComment",
+    "antigravity.downloadLogs",
+    "antigravity.dynamic.conversation.selectNext",
+    "antigravity.dynamic.conversation.selectPrevious",
+    "antigravity.dynamic.conversationView.findInConversation",
+    "antigravity.dynamic.interruptAgent",
+    "antigravity.dynamic.toggleModelSelector",
+    "antigravity.editComment",
+    "antigravity.explainAndFixProblem",
+    "antigravity.feedback",
+    "antigravity.inlineDiff.accept",
+    "antigravity.inlineDiff.acceptAll",
+    "antigravity.inlineDiff.acceptFocusedHunk",
+    "antigravity.inlineDiff.redo",
+    "antigravity.inlineDiff.reject",
+    "antigravity.inlineDiff.rejectAll",
+    "antigravity.inlineDiff.rejectFocusedHunk",
+    "antigravity.inlineDiff.undo",
+    "antigravity.insertSnippet",
+    "antigravity.insertTerminalOutput",
+    "antigravity.insertTerminalSnippet",
+    "antigravity.moveBetweenEditorAndSidebar",
+    "antigravity.openChangelog",
+    "antigravity.openConversation",
+    "antigravity.openSettings",
+    "antigravity.openTelemetrySettings",
+    "antigravity.panel.focus",
+    "antigravity.panel.open",
+    "antigravity.panel.removeView",
+    "antigravity.panel.resetViewLocation",
+    "antigravity.panel.toggleVisibility",
+    "antigravity.prioritized.agentAcceptAllInFile",
+    "antigravity.prioritized.agentAcceptFocusedHunk",
+    "antigravity.prioritized.agentFocusNextHunk",
+    "antigravity.prioritized.agentFocusPreviousHunk",
+    "antigravity.prioritized.agentRejectAllInFile",
+    "antigravity.prioritized.agentRejectFocusedHunk",
+    "antigravity.reconnect",
+    "antigravity.rejectAllChanges",
+    "antigravity.resetConversation",
+    "antigravity.resetConversationState",
+    "antigravity.saveComment",
+    "antigravity.searchConversations",
+    "antigravity.setServerUrl",
+    "antigravity.showThirdPartyNotices",
+    "antigravity.sideBySide.acceptAll",
+    "antigravity.sideBySide.rejectAll",
+    "antigravity.signIn",
+    "antigravity.signOut",
+    "antigravity.startNewConversation",
+    "antigravity.statusMenu",
+    "antigravity.toggleAgent.close",
+    "antigravity.toggleAgent.maximize",
+    "antigravity.toggleChatFocus",
+    "antigravity.toggleInlineDiff",
+    "antigravity.triggerSend",
+    "antigravity.triggerUpdate"
+  ],
+  "otherAntigravityCommands": [
+    "remoteCodeSpike.inspectAntigravity",
+    "workbench.action.output.show.extension-output-google.google-antigravity-#1-Antigravity LS",
+    "workbench.action.output.show.extension-output-google.google-antigravity-#2-Antigravity",
+    "workbench.action.output.show.extension-output-remote-code-spike.antigravity-inspector-spike-#1-Remote Code Spike",
+    "workbench.view.extension.antigravity-sidebar",
+    "workbench.view.extension.antigravity-sidebar.resetViewContainerLocation"
+  ],
+  "matchingExtensions": [
+    {
+      "id": "google.google-antigravity",
+      "isActive": true,
+      "version": "1.14.0",
+      "displayName": "Google Antigravity"
+    },
+    {
+      "id": "remote-code-spike.antigravity-inspector-spike",
+      "isActive": true,
+      "version": "0.0.1",
+      "displayName": "Remote Code Spike: Antigravity Inspector"
+    }
+  ],
+  "googleAntigravity": {
+    "found": true,
+    "id": "google.google-antigravity",
+    "version": "1.14.0",
+    "displayName": "Google Antigravity",
+    "isActive": true,
+    "activationError": null,
+    "contributedCommands": [
+      {
+        "command": "antigravity.showThirdPartyNotices",
+        "title": "Show Third Party Notices"
+      },
+      {
+        "command": "antigravity.openChangelog",
+        "title": "Open Changelog"
+      },
+      {
+        "command": "antigravity.resetConversationState",
+        "title": "Reset Conversation State"
+      },
+      {
+        "command": "antigravity.insertSnippet",
+        "title": "Add Selection to Chat"
+      },
+      {
+        "command": "antigravity.addFileToChat",
+        "title": "Add to Antigravity Chat"
+      },
+      {
+        "command": "antigravity.insertTerminalSnippet",
+        "title": "Add Terminal Selection or Output to Chat"
+      },
+      {
+        "command": "antigravity.insertTerminalOutput",
+        "title": "Add Terminal Selection or Output to Chat"
+      },
+      {
+        "command": "antigravity.startNewConversation",
+        "title": "New Conversation"
+      },
+      {
+        "command": "antigravity.toggleChatFocus",
+        "title": "Toggle Chat Focus"
+      },
+      {
+        "command": "antigravity.panel.focus",
+        "title": "Focus Panel"
+      },
+      {
+        "command": "antigravity.acceptAllChanges",
+        "title": "Accept Changes in All Files"
+      },
+      {
+        "command": "antigravity.rejectAllChanges",
+        "title": "Reject Changes in All Files"
+      },
+      {
+        "command": "antigravity.inlineDiff.acceptAll",
+        "title": "Accept Changes in Current File"
+      },
+      {
+        "command": "antigravity.inlineDiff.rejectAll",
+        "title": "Reject Changes in Current File"
+      },
+      {
+        "command": "antigravity.inlineDiff.acceptFocusedHunk",
+        "title": "Accept Focused Change"
+      },
+      {
+        "command": "antigravity.inlineDiff.rejectFocusedHunk",
+        "title": "Reject Focused Change"
+      },
+      {
+        "command": "antigravity.sideBySide.acceptAll",
+        "title": "Accept Changes in Current File"
+      },
+      {
+        "command": "antigravity.sideBySide.rejectAll",
+        "title": "Reject Changes in Current File"
+      },
+      {
+        "command": "antigravity.toggleInlineDiff",
+        "title": "Toggle Inline Diff"
+      },
+      {
+        "command": "antigravity.openSettings",
+        "title": "Open Settings"
+      },
+      {
+        "command": "antigravity.signIn",
+        "title": "Sign In"
+      },
+      {
+        "command": "antigravity.signOut",
+        "title": "Sign Out"
+      },
+      {
+        "command": "antigravity.statusMenu",
+        "title": "Show Menu"
+      },
+      {
+        "command": "antigravity.openTelemetrySettings",
+        "title": "Manage Data Sharing & Telemetry"
+      },
+      {
+        "command": "antigravity.feedback",
+        "title": "Provide Feedback"
+      },
+      {
+        "command": "antigravity.downloadLogs",
+        "title": "Download Logs for Support"
+      },
+      {
+        "command": "antigravity.createComment",
+        "title": "Add Comment to Chat"
+      },
+      {
+        "command": "antigravity.editComment",
+        "title": "Edit Comment"
+      },
+      {
+        "command": "antigravity.deleteComment",
+        "title": "Delete Comment"
+      },
+      {
+        "command": "antigravity.saveComment",
+        "title": "Save Comment"
+      },
+      {
+        "command": "antigravity.cancelComment",
+        "title": "Cancel Edit"
+      },
+      {
+        "command": "antigravity.commentForSelection",
+        "title": "Comment for Antigravity"
+      },
+      {
+        "command": "antigravity.dynamic.conversationView.findInConversation",
+        "title": "Find in Conversation"
+      },
+      {
+        "command": "antigravity.inlineDiff.undo",
+        "title": "Undo Inline Diff Change"
+      },
+      {
+        "command": "antigravity.inlineDiff.redo",
+        "title": "Redo Inline Diff Change"
+      },
+      {
+        "command": "antigravity.dynamic.interruptAgent",
+        "title": "Cancel / Stop Generation"
+      },
+      {
+        "command": "antigravity.searchConversations",
+        "title": "Search / Pick Conversation"
+      },
+      {
+        "command": "antigravity.dynamic.toggleModelSelector",
+        "title": "Toggle Model Selector"
+      },
+      {
+        "command": "antigravity.dynamic.conversation.selectPrevious",
+        "title": "Select Previous Conversation"
+      },
+      {
+        "command": "antigravity.dynamic.conversation.selectNext",
+        "title": "Select Next Conversation"
+      }
+    ],
+    "exportsShape": {
+      "csrfToken": "string(len=36)",
+      "port": "[Accessor get=true set=false]"
+    }
+  }
+}
